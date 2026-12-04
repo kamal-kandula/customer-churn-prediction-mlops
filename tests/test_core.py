@@ -44,3 +44,10 @@ def test_analysis_rejects_bad_input():
 
 def test_empty_input():
     assert core.analyze([]) == []
+
+
+def test_count_and_tenure_features_must_be_whole_numbers():
+    row = {"customer_id": "c1", "tenure_months": 1.5, "monthly_charges": 50, "support_tickets": 2.5}
+    errors = core.validate_records([row])
+    assert any("tenure_months must be a whole number" in error for error in errors)
+    assert any("support_tickets must be a whole number" in error for error in errors)
