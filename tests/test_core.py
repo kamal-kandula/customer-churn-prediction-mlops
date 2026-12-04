@@ -1,14 +1,46 @@
+import pytest
+
 from customer_churn_prediction_mlops import core
 
-def test_validation_rejects_non_object_rows():
-    assert core.validate_records(["bad"]) == ["record[0] must be an object"]
 
-def test_analysis_handles_empty_input():
-    result = core.analyze([])
-    assert result is not None
+def test_high_risk_customer_has_explainable_reasons():
+    result = core.analyze([{
+        "customer_id": "c1", "tenure_months": 2, "monthly_charges": 140,
+        "support_tickets": 4, "contract_type": "month_to_month",
+    }])[0]
+    assert result["risk_band"] == "high"
+    assert result["risk_score"] == 1.0
+    assert "short_tenure" in result["reason_codes"]
 
-def test_analysis_is_repeatable():
-    sample = [{"record_id": "r1", "event_date": "2026-01-01"}]
-    first = core.analyze(sample)
-    second = core.analyze(sample)
-    assert first == second
+
+def test_low_risk_customer_is_low():
+    result = core.analyze([{
+        "customer_id": "c2", "tenure_months": 36, "monthly_charges": 40,
+        "support_tickets": 0, "contract_type": "two_year",
+    }])[0]
+    assert result["risk_band"] == "low"
+    assert result["risk_score"] == 0.0
+
+
+@pytest.mark.parametrize("field,value", [
+    ("tenure_months", -1), ("monthly_charges", float("nan")),
+    ("support_tickets", "many"),
+])
+def test_invalid_features_are_rejected(field, value):
+    row = {"customer_id": "c1", "tenure_months": 12, "monthly_charges": 50, "support_tickets": 0}
+    row[field] = value
+    assert core.validate_records([row])
+
+
+def test_duplicate_customer_ids_are_rejected():
+    row = {"customer_id": "c1"}
+    assert any("duplicated" in error for error in core.validate_records([row, row]))
+
+
+def test_analysis_rejects_bad_input():
+    with pytest.raises(ValueError):
+        core.analyze([{"customer_id": "c1", "tenure_months": -1}])
+
+
+def test_empty_input():
+    assert core.analyze([]) == []
