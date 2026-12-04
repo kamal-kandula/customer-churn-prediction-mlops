@@ -58,3 +58,4 @@ def test_train_endpoint_rejects_windows_style_traversal():
         "output_path": "..\\\\outside.joblib"
     })
     assert response.status_code == 422
+    assert "safe relative path" in response.json()["detail"]
