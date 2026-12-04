@@ -25,10 +25,10 @@ class TrainRequest(BaseModel):
 
 @app.post("/train")
 def train(payload: TrainRequest):
+    if os.path.isabs(payload.output_path) or PureWindowsPath(payload.output_path).is_absolute() or ".." in payload.output_path.replace(chr(92), "/").split("/"):
+        raise HTTPException(status_code=422, detail="output_path must be a safe relative path")
     if not payload.records:
         raise HTTPException(status_code=422, detail="records cannot be empty")
-    if os.path.isabs(payload.output_path) or PureWindowsPath(payload.output_path).is_absolute() or ".." in payload.output_path.replace(chr(92), "/").split("/") :
-        raise HTTPException(status_code=422, detail="output_path must be a safe relative path")
     try:
         return train_churn_model(payload.records, payload.output_path)
     except RuntimeError as exc:
