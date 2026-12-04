@@ -29,6 +29,8 @@ def validate_records(records: Any) -> list[str]:
                 continue
             if not math.isfinite(value) or value < 0:
                 errors.append(f"record[{index}].{field} must be finite and non-negative")
+            if field in {"tenure_months", "support_tickets"} and value != int(value):
+                errors.append(f"record[{index}].{field} must be a whole number")
         if "contract_type" in row and row["contract_type"] not in {
             "month_to_month", "one_year", "two_year"
         }:
