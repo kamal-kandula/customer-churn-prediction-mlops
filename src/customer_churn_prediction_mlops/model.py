@@ -72,6 +72,11 @@ def train_churn_model(records: list[dict[str, Any]], output_path: str | Path) ->
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipeline, destination)
+    from .tracking import log_training_run, upload_model_to_s3
+    tracking_run_id = log_training_run(
+        metrics, {"algorithm": "logistic_regression", "train_rows": len(x_train)}, str(destination)
+    )
+    s3_uri = upload_model_to_s3(str(destination))
     return {
         "model_path": str(destination),
         "algorithm": "standardized numeric + one-hot categorical logistic regression",
@@ -79,6 +84,8 @@ def train_churn_model(records: list[dict[str, Any]], output_path: str | Path) ->
         "test_rows": len(x_test),
         "class_balance": {str(key): int(value) for key, value in labels.value_counts().sort_index().items()},
         "metrics": metrics,
+        "mlflow_run_id": tracking_run_id,
+        "s3_artifact_uri": s3_uri,
         "limitations": [
             "Metrics are a single stratified holdout estimate, not proof of production performance.",
             "Training data quality, representativeness, leakage, calibration, and threshold selection require review.",
