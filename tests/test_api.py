@@ -50,3 +50,11 @@ def test_train_endpoint_rejects_unsafe_artifact_path():
         "output_path": "../outside.joblib"
     })
     assert response.status_code == 422
+
+
+def test_train_endpoint_rejects_windows_style_traversal():
+    response = client.post("/train", json={
+        "records": [],
+        "output_path": "..\\\\outside.joblib"
+    })
+    assert response.status_code == 422
