@@ -6,6 +6,7 @@ not ship a pretrained model or claim production performance on a public dataset.
 from __future__ import annotations
 
 from pathlib import Path
+import math
 from typing import Any
 
 NUMERIC_FEATURES = ["tenure_months", "monthly_charges", "support_tickets"]
@@ -44,6 +45,8 @@ def train_churn_model(records: list[dict[str, Any]], output_path: str | Path) ->
         features[column] = pd.to_numeric(features[column], errors="coerce")
     if features[NUMERIC_FEATURES].isna().any().any():
         raise ValueError("numeric features must be present and numeric")
+    if not all(math.isfinite(float(value)) for value in features[NUMERIC_FEATURES].to_numpy().ravel()):
+        raise ValueError("numeric features must be finite")
 
     x_train, x_test, y_train, y_test = train_test_split(
         features, labels, test_size=0.25, random_state=42, stratify=labels
