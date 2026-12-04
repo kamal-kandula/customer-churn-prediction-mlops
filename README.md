@@ -10,9 +10,13 @@ A reproducible customer-churn baseline with two complementary paths: an explaina
 - Use a stratified, fixed-seed holdout split and report accuracy, precision, recall, F1, and ROC-AUC.
 - Persist the fitted preprocessing + model pipeline as a Joblib artifact.
 - Expose health, rules-based scoring, and model training through FastAPI.
+- Optionally log model parameters, holdout metrics, and model artifacts to MLflow.
+- Optionally upload the trained Joblib artifact to Amazon S3.
+- Include an Airflow DAG for a scheduled/manual training workflow.
+- Include a non-root Docker image for the scoring/training API.
 - Run offline tests in GitHub Actions, including a model-artifact persistence test.
 
-The rules-based score is a transparent heuristic, not a learned probability. The classifier is a baseline whose holdout metrics depend on the supplied dataset. This repository does not claim a model registry, deployed endpoint, MLflow tracking server, Airflow orchestration, or cloud execution.
+The rules-based score is a transparent heuristic, not a learned probability. The classifier is a baseline whose holdout metrics depend on the supplied dataset. This repository includes optional MLflow metric/artifact tracking, an Airflow training DAG, and S3 model-artifact upload adapters. These integrations require external services and credentials; no deployed tracking server, Airflow scheduler, or AWS account is claimed.
 
 ## Setup
 
@@ -70,6 +74,20 @@ The example illustrates the schema only; it is not a sufficient training dataset
 - model.py: supervised preprocessing, train/test split, logistic regression, metrics, and artifact persistence.
 - api.py: FastAPI endpoints.
 - tests/: deterministic domain, API, and model-training tests.
+
+## Optional MLOps integrations
+
+Install the relevant extras:
+
+```bash
+python -m pip install -e ".[mlops,aws,airflow]"
+```
+
+- Set MLFLOW_TRACKING_URI to log training parameters, metrics, and model artifacts. Optionally set MLFLOW_EXPERIMENT_NAME.
+- Set CHURN_MODEL_S3_BUCKET to upload the Joblib artifact to S3. AWS credentials are resolved through the standard boto3 credential chain.
+- The Airflow DAG is in airflow/dags/churn_training_dag.py. Configure CHURN_TRAINING_DATA_PATH and CHURN_MODEL_PATH in the Airflow worker. Input is JSON Lines with the same labeled-record schema used by POST /train.
+
+Build the API image with docker build -t customer-churn-prediction-mlops . and run it with a mounted artifacts directory. The Docker image contains the ML extra; MLflow/AWS/Airflow are installed separately where those workflows run.
 
 ## Model-use limitations
 
