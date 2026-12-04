@@ -18,6 +18,12 @@ A reproducible customer-churn baseline with two complementary paths: an explaina
 
 The rules-based score is a transparent heuristic, not a learned probability. The classifier is a baseline whose holdout metrics depend on the supplied dataset. This repository includes optional MLflow metric/artifact tracking, an Airflow training DAG, and S3 model-artifact upload adapters. These integrations require external services and credentials; no deployed tracking server, Airflow scheduler, or AWS account is claimed.
 
+## Stack
+
+Python, FastAPI, scikit-learn, Joblib, MLflow, Apache Airflow, AWS S3, Docker.
+
+MLflow, Airflow, and AWS integrations are optional and require the corresponding extras and external configuration.
+
 ## Setup
 
 Requires Python 3.10+.
