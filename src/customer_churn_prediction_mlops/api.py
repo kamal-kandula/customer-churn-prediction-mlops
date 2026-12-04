@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Any
 import os
+from pathlib import PureWindowsPath
 from . import core
 from .model import train_churn_model
 app=FastAPI(title="Customer Churn Prediction & MLOps Platform",version="1.0.0",description="Portfolio reference API")
@@ -26,7 +27,7 @@ class TrainRequest(BaseModel):
 def train(payload: TrainRequest):
     if not payload.records:
         raise HTTPException(status_code=422, detail="records cannot be empty")
-    if os.path.isabs(payload.output_path) or ".." in payload.output_path.split("/"):
+    if os.path.isabs(payload.output_path) or PureWindowsPath(payload.output_path).is_absolute() or ".." in payload.output_path.replace("\\\\", "/").split("/") :
         raise HTTPException(status_code=422, detail="output_path must be a safe relative path")
     try:
         return train_churn_model(payload.records, payload.output_path)
