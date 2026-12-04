@@ -26,3 +26,10 @@ def test_train_pipeline_persists_model_and_reports_holdout_metrics(tmp_path):
     assert result["train_rows"] + result["test_rows"] == 80
     assert set(result["metrics"]) == {"accuracy", "precision", "recall", "f1", "roc_auc"}
     assert all(0 <= value <= 1 for value in result["metrics"].values())
+
+
+def test_training_rejects_non_finite_numeric_features(tmp_path):
+    rows = make_records()
+    rows[0]["monthly_charges"] = float("inf")
+    with pytest.raises(ValueError, match="finite"):
+        train_churn_model(rows, tmp_path / "bad.joblib")
