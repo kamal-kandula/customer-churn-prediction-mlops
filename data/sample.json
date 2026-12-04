@@ -1,0 +1,9 @@
+[
+  {
+    "customer_id": "c-001",
+    "tenure_months": 2,
+    "support_tickets": 5,
+    "late_payments": 2,
+    "contract_type": "monthly"
+  }
+]
